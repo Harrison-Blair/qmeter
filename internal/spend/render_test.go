@@ -55,8 +55,8 @@ func TestRenderTextExact(t *testing.T) {
 		Balances: []provider.Balance{
 			{Provider: "claude", Name: "extra usage", Unit: "usd", Used: number(99), Remaining: number(5), Limit: number(10)},
 			{Provider: "codex", Name: "credits", Unit: "credits", Remaining: number(3.5)},
-			{Provider: "cursor", Name: "included", Unit: "unconfirmed", Remaining: number(0), Limit: number(0)},
-			{Provider: "cursor", Name: "on-demand", Unit: "unconfirmed", Unlimited: true},
+			{Provider: "grok-build", Name: "included", Unit: "unconfirmed", Remaining: number(0), Limit: number(0)},
+			{Provider: "grok-build", Name: "on-demand", Unit: "unconfirmed", Unlimited: true},
 			{Provider: "claude", Name: "extra usage", Unit: "percent", Remaining: number(25), Limit: number(100)},
 		},
 		Errors:     []usage.ProviderError{{Provider: "opencode-go", Message: "synthetic failure"}},
@@ -69,8 +69,8 @@ func TestRenderTextExact(t *testing.T) {
 	const want = "PROVIDER     NAME         LEFT       OF      BAR\n" +
 		"claude       extra usage  $5.00      $10.00  ▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱\n" +
 		"codex        credits      3.5        -       -\n" +
-		"cursor       included     0          0       -\n" +
-		"cursor       on-demand    unlimited  -       -\n" +
+		"grok-build   included     0          0       -\n" +
+		"grok-build   on-demand    unlimited  -       -\n" +
 		"claude       extra usage  25%        100%    ▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱\n" +
 		"opencode-go  error: synthetic failure\n" +
 		"missing      not detected: synthetic missing login\n"
@@ -88,7 +88,7 @@ func TestRenderTextEmptyAndStatus(t *testing.T) {
 		{"empty", usage.Result{}, "no balances reported\n"},
 		{"windows only", usage.Result{Windows: []provider.Window{{Provider: "opencode-go"}}}, "no balances reported\n"},
 		{"error", usage.Result{Errors: []usage.ProviderError{{Provider: "claude", Message: "failed"}}}, "PROVIDER  NAME  LEFT  OF  BAR\nclaude    error: failed\n"},
-		{"undetected", usage.Result{Undetected: []usage.ProviderError{{Provider: "cursor", Message: "missing"}}}, "PROVIDER  NAME  LEFT  OF  BAR\ncursor    not detected: missing\n"},
+		{"undetected", usage.Result{Undetected: []usage.ProviderError{{Provider: "grok-build", Message: "missing"}}}, "PROVIDER    NAME  LEFT  OF  BAR\ngrok-build  not detected: missing\n"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			var out bytes.Buffer
@@ -180,12 +180,12 @@ func TestRenderJSONExact(t *testing.T) {
 		Windows:    []provider.Window{{Provider: "opencode-go"}},
 		Balances:   []provider.Balance{{Provider: "codex", Name: "credits", Unit: "credits", Remaining: number(0), Unlimited: true}},
 		Errors:     []usage.ProviderError{{Provider: "claude", Message: "failed & <retry>"}},
-		Undetected: []usage.ProviderError{{Provider: "cursor", Message: "missing"}},
+		Undetected: []usage.ProviderError{{Provider: "grok-build", Message: "missing"}},
 	}
 	if err := RenderJSON(&out, r); err != nil {
 		t.Fatal(err)
 	}
-	const want = `{"balances":[{"provider":"codex","name":"credits","unit":"credits","used":null,"limit":null,"remaining":0,"unlimited":true}],"errors":[{"provider":"claude","message":"failed & <retry>"}],"undetected":[{"provider":"cursor","reason":"missing"}]}` + "\n"
+	const want = `{"balances":[{"provider":"codex","name":"credits","unit":"credits","used":null,"limit":null,"remaining":0,"unlimited":true}],"errors":[{"provider":"claude","message":"failed & <retry>"}],"undetected":[{"provider":"grok-build","reason":"missing"}]}` + "\n"
 	if out.String() != want {
 		t.Errorf("got %s, want %s", out.String(), want)
 	}

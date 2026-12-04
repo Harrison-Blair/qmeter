@@ -1,4 +1,4 @@
-package cursor
+package grokbuild
 
 import (
 	"encoding/base64"
@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// userIDFromJWT extracts the Cursor user id from an access token.
+// userIDFromJWT extracts the grok-build user id from an access token.
 //
 // Route A identifies the account by the user id carried in the token's "sub"
 // claim, which looks like "google-oauth2|<id>" or "auth0|<id>"; the user id is

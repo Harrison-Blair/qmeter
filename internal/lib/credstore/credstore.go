@@ -67,7 +67,7 @@ const (
 // converted to provider.ErrNotLoggedIn: the user did supply a credential, it
 // just could not be used, so "run <tool> to log in" would be the wrong hint.
 //
-// tool is the CLI name used in that hint — one of claude, codex, cursor-agent,
+// tool is the CLI name used in that hint — one of claude, codex, agent,
 // opencode.
 func Resolve[T any](
 	ctx context.Context,

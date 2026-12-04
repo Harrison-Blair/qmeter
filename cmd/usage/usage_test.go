@@ -174,7 +174,7 @@ func TestCmd_UnknownProviderExitsNonZero(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected an error so main exits 1")
 	}
-	const want = "unknown provider \"nope\" (valid: claude, codex, opencode-go, cursor)\n"
+	const want = "unknown provider \"nope\" (valid: claude, codex, opencode-go, grok-build)\n"
 	if got := errOut.String(); got != want {
 		t.Fatalf("stderr = %q, want exactly %q", got, want)
 	}
@@ -287,7 +287,7 @@ func TestCmd_DefaultsToTheRealRegistry(t *testing.T) {
 	for _, p := range registry() {
 		got = append(got, p.ID())
 	}
-	want := strings.Join([]string{"claude", "codex", "opencode-go", "cursor"}, ",")
+	want := strings.Join([]string{"claude", "codex", "opencode-go", "grok-build"}, ",")
 	if strings.Join(got, ",") != want {
 		t.Fatalf("registry() ids = %v, want %v", got, want)
 	}

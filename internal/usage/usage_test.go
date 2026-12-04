@@ -72,14 +72,14 @@ func TestRun_FetchesDetectedProvidersConcurrently(t *testing.T) {
 		providertest.Slow("claude", delay, []provider.Window{win("claude", "5h")}),
 		providertest.Slow("codex", delay, []provider.Window{win("codex", "weekly")}),
 		providertest.Slow("opencode-go", delay, []provider.Window{win("opencode-go", "monthly")}),
-		providertest.Slow("cursor", delay, []provider.Window{win("cursor", "total")}),
+		providertest.Slow("grok-build", delay, []provider.Window{win("grok-build", "total")}),
 	}
 
 	start := time.Now()
 	got := run(context.Background(), providers, "", testTimeout)
 	elapsed := time.Since(start)
 
-	want := []string{"claude/5h", "codex/weekly", "opencode-go/monthly", "cursor/total"}
+	want := []string{"claude/5h", "codex/weekly", "opencode-go/monthly", "grok-build/total"}
 	if !equalStrings(windowKeys(got.Windows), want) {
 		t.Errorf("Windows = %v, want %v", windowKeys(got.Windows), want)
 	}
@@ -146,14 +146,14 @@ func TestRun_TimeoutMessageReportsConfiguredTimeout(t *testing.T) {
 func TestRun_OneProviderFailureDoesNotBlockOthers(t *testing.T) {
 	failing := providertest.Erroring("claude", errors.New("boom"))
 	ok := providertest.Succeeding("codex", []provider.Window{win("codex", "weekly")})
-	timingOut := providertest.Slow("cursor", time.Hour, nil)
+	timingOut := providertest.Slow("grok-build", time.Hour, nil)
 
 	got := run(context.Background(), []provider.Provider{failing, ok, timingOut}, "", 40*time.Millisecond)
 
 	if want := []string{"codex/weekly"}; !equalStrings(windowKeys(got.Windows), want) {
 		t.Errorf("Windows = %v, want %v", windowKeys(got.Windows), want)
 	}
-	if want := []string{"claude", "cursor"}; !equalStrings(errorProviders(got.Errors), want) {
+	if want := []string{"claude", "grok-build"}; !equalStrings(errorProviders(got.Errors), want) {
 		t.Fatalf("Errors = %v, want %v", got.Errors, want)
 	}
 	if msg := messageFor(t, got.Errors, "claude"); msg != "boom" {
@@ -205,7 +205,7 @@ func TestRun_MessageUsesExtractedTypedErrorNotWrapper(t *testing.T) {
 		},
 		{
 			name: "rate limited wrapped",
-			err:  fmt.Errorf("cursor: GET /usage: %w", provider.ErrRateLimited{RetryAfter: 30 * time.Second}),
+			err:  fmt.Errorf("grok-build: GET /usage: %w", provider.ErrRateLimited{RetryAfter: 30 * time.Second}),
 			want: "rate limited, retry in 30s",
 		},
 	} {
@@ -317,33 +317,33 @@ func TestRun_ResultsInInputOrderNotCompletionOrder(t *testing.T) {
 		Delay:    40 * time.Millisecond,
 		FetchErr: provider.ErrNotLoggedIn{Tool: "opencode"},
 	}
-	fastFail := providertest.Erroring("cursor", provider.ErrTokenExpired{Tool: "cursor-agent"})
+	fastFail := providertest.Erroring("grok-build", provider.ErrTokenExpired{Tool: "agent"})
 
 	got := run(context.Background(), []provider.Provider{slow, fast, slowFail, fastFail}, "", testTimeout)
 
 	if want := []string{"claude/5h", "codex/weekly"}; !equalStrings(windowKeys(got.Windows), want) {
 		t.Errorf("Windows = %v, want %v (input order, not completion order)", windowKeys(got.Windows), want)
 	}
-	if want := []string{"opencode-go", "cursor"}; !equalStrings(errorProviders(got.Errors), want) {
+	if want := []string{"opencode-go", "grok-build"}; !equalStrings(errorProviders(got.Errors), want) {
 		t.Errorf("Errors = %v, want %v (input order, not completion order)", errorProviders(got.Errors), want)
 	}
 	if msg, want := messageFor(t, got.Errors, "opencode-go"), "not logged in, run opencode to log in"; msg != want {
 		t.Errorf("message = %q, want %q", msg, want)
 	}
-	if msg, want := messageFor(t, got.Errors, "cursor"), "token expired, open cursor-agent to refresh"; msg != want {
+	if msg, want := messageFor(t, got.Errors, "grok-build"), "token expired, open agent to refresh"; msg != want {
 		t.Errorf("message = %q, want %q", msg, want)
 	}
 }
 
 func TestRun_FillsEmptyWindowProviderWithID(t *testing.T) {
-	p := providertest.Succeeding("cursor", []provider.Window{
+	p := providertest.Succeeding("grok-build", []provider.Window{
 		{Name: "total"},
 		{Provider: "explicit", Name: "auto"},
 	})
 
 	got := run(context.Background(), []provider.Provider{p}, "", testTimeout)
 
-	if want := []string{"cursor/total", "explicit/auto"}; !equalStrings(windowKeys(got.Windows), want) {
+	if want := []string{"grok-build/total", "explicit/auto"}; !equalStrings(windowKeys(got.Windows), want) {
 		t.Errorf("Windows = %v, want %v", windowKeys(got.Windows), want)
 	}
 }

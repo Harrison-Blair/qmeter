@@ -229,7 +229,7 @@ func TestWindowJSON_OmitsZeroPeriod(t *testing.T) {
 
 func TestWindowJSON_OmitsEmptyPlan(t *testing.T) {
 	w := provider.Window{
-		Provider:         "cursor",
+		Provider:         "grok-build",
 		Name:             "total",
 		RemainingPercent: 4.5,
 	}

@@ -1,4 +1,4 @@
-package cursor
+package grokbuild
 
 import (
 	"context"
@@ -16,11 +16,11 @@ const (
 	// the credential lookup order. Its value must itself be a JWT: route A
 	// identifies the account by the user id in the token's sub claim, so an
 	// opaque token could not be used even though it is a credential.
-	envToken = "QMETER_CURSOR_TOKEN"
+	envToken = "QMETER_GROK_BUILD_TOKEN"
 
 	// toolName is the CLI name used in every "open <tool>" / "run <tool>"
-	// hint. It is the Cursor CLI's binary name, not the provider id.
-	toolName = "cursor-agent"
+	// hint. It is the grok-build CLI's binary name, not the provider id.
+	toolName = "agent"
 )
 
 // credential is what this provider needs to build a route A request: the
@@ -34,9 +34,9 @@ type credential struct {
 // %USERPROFILE% rather than $HOME.
 const windowsGOOS = "windows"
 
-// defaultCredentialPath returns the Cursor CLI store's default location.
+// defaultCredentialPath returns the grok-build CLI store's default location.
 //
-// Only the CLI store (written by cursor-agent) is read. The desktop app's
+// Only the CLI store (written by agent) is read. The desktop app's
 // SQLite state.vscdb fallback is a separate, later unit; nothing here reaches
 // for it.
 //
@@ -47,7 +47,7 @@ func defaultCredentialPath() (string, error) {
 	return credentialPathFor(runtime.GOOS)
 }
 
-// credentialPathFor returns the Cursor CLI store's default location for goos.
+// credentialPathFor returns the grok-build CLI store's default location for goos.
 // The platform is passed in (runtime.GOOS in production) so every platform's
 // answer is testable from any host.
 //
@@ -58,9 +58,8 @@ func defaultCredentialPath() (string, error) {
 //	macOS, Linux   $HOME/.config/cursor/auth.json
 //
 // filepath.Join supplies the separator, so the Windows form above is what a
-// Windows build produces, not a string spelled out here. Note the lowercase
-// "cursor": that is the CLI's directory. The desktop app's own state lives
-// under a capitalised "Cursor" directory and is a separate, later unit.
+// Windows build produces, not a string spelled out here. The external CLI
+// store retains its lowercase "cursor" directory after the product rename.
 func credentialPathFor(goos string) (string, error) {
 	home, err := homeDirFor(goos)
 	if err != nil {
@@ -95,7 +94,7 @@ func (p *Provider) credentialPath() (string, error) {
 	return defaultCredentialPath()
 }
 
-// credential runs the credential lookup order: the QMETER_CURSOR_TOKEN
+// credential runs the credential lookup order: the QMETER_GROK_BUILD_TOKEN
 // override first, then the CLI store. qmeter only ever reads.
 func (p *Provider) credential(ctx context.Context) (credential, credstore.Source, error) {
 	return credstore.Resolve(ctx, envToken, toolName, p.loadStore, credentialFromEnv)
@@ -108,12 +107,12 @@ func (p *Provider) credential(ctx context.Context) (credential, credstore.Source
 func credentialFromEnv(v string) (credential, error) {
 	id, err := userIDFromJWT(v)
 	if err != nil {
-		return credential{}, fmt.Errorf("must be a JWT access token, whose sub claim supplies the Cursor user id: %w", err)
+		return credential{}, fmt.Errorf("must be a JWT access token, whose sub claim supplies the grok-build user id: %w", err)
 	}
 	return credential{AccessToken: v, UserID: id}, nil
 }
 
-// loadStore reads the Cursor CLI store, step 2 of the lookup order. Its error
+// loadStore reads the grok-build CLI store, step 2 of the lookup order. Its error
 // vocabulary is credstore's contract: os.ReadFile's error unchanged when the
 // file is absent (credstore turns that into provider.ErrNotLoggedIn),
 // credstore.ErrNotFound when the file parses but holds no access token, and a

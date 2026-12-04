@@ -22,14 +22,14 @@ var now = time.Date(2026, 9, 19, 12, 0, 0, 0, time.UTC)
 func TestRenderTextR1LongNamesAtWidths(t *testing.T) {
 	result := usage.Result{Windows: []provider.Window{
 		{Provider: "claude", Name: strings.Repeat("界", 30), RemainingPercent: 81, ResetsAt: now.Add(16 * time.Minute)},
-		{Provider: "cursor", Name: "auto", RemainingPercent: 0, ResetsAt: now.Add(3*24*time.Hour + 12*time.Hour), RateLimited: true},
+		{Provider: "grok-build", Name: "auto", RemainingPercent: 0, ResetsAt: now.Add(3*24*time.Hour + 12*time.Hour), RateLimited: true},
 	}}
 	wideName := strings.Repeat("界", 30)
-	shortName := strings.Repeat("界", 15) + "…"
-	want80 := "   16m claude " + shortName + " Sat 19 12:16 now 81.0%" + strings.Repeat(" ", 12) + "\n" +
-		" 3d12h cursor auto" + strings.Repeat(" ", 27) + " Wed 23 00:00 now 0.0% rate limited\n"
-	want120 := "   16m  claude  " + wideName + "  Sat 19 12:16   now 81.0%" + strings.Repeat(" ", 12) + "\n" +
-		" 3d12h  cursor  auto" + strings.Repeat(" ", 58) + "Wed 23 00:00   now 0.0% rate limited\n"
+	shortName := strings.Repeat("界", 13) + "…"
+	want80 := "   16m claude     " + shortName + " Sat 19 12:16 now 81.0%" + strings.Repeat(" ", 12) + "\n" +
+		" 3d12h grok-build auto" + strings.Repeat(" ", 23) + " Wed 23 00:00 now 0.0% rate limited\n"
+	want120 := "   16m  claude      " + wideName + "  Sat 19 12:16   now 81.0%" + strings.Repeat(" ", 12) + "\n" +
+		" 3d12h  grok-build  auto" + strings.Repeat(" ", 58) + "Wed 23 00:00   now 0.0% rate limited\n"
 	for _, tc := range []struct {
 		width int
 		want  string
@@ -57,15 +57,15 @@ func TestRenderTextUsesR1RowsWithoutHeader(t *testing.T) {
 	result := usage.Result{
 		Windows:    []provider.Window{{Provider: "claude", Name: "5h", RemainingPercent: 81, ResetsAt: now.Add(16 * time.Minute)}},
 		Errors:     []usage.ProviderError{{Provider: "codex", Message: "failed"}},
-		Undetected: []usage.ProviderError{{Provider: "cursor", Message: "missing"}},
+		Undetected: []usage.ProviderError{{Provider: "grok-build", Message: "missing"}},
 	}
 	var out bytes.Buffer
 	if err := renderText(&out, result, now, 80, true, display.Renderer(&out)); err != nil {
 		t.Fatal(err)
 	}
 	want := "   16m  claude  5h  Sat 19 12:16   now 81.0%\n" +
-		"codex   error: failed\n" +
-		"cursor  not detected: missing\n"
+		"codex       error: failed\n" +
+		"grok-build  not detected: missing\n"
 	if got := out.String(); got != want {
 		t.Fatalf("R1 output mismatch\n got:\n%s\nwant:\n%s", got, want)
 	}
@@ -145,7 +145,7 @@ func TestTextUsesR1AtEveryWidth(t *testing.T) {
 func TestRenderJSON(t *testing.T) {
 	result := usage.Result{
 		Windows: []provider.Window{
-			{Provider: "cursor", Name: "unknown", RemainingPercent: 30},
+			{Provider: "grok-build", Name: "unknown", RemainingPercent: 30},
 			{Provider: "codex", Name: "later", ResetsAt: now.Add(90*time.Second + 500*time.Millisecond), Period: time.Hour, Plan: "pro"},
 			{Provider: "claude", Name: "first", ResetsAt: now.Add(time.Second)},
 		},
@@ -156,7 +156,7 @@ func TestRenderJSON(t *testing.T) {
 	if err := RenderJSON(&b, result, now); err != nil {
 		t.Fatal(err)
 	}
-	const wantWire = `{"windows":[{"name":"first","provider":"claude","rate_limited":false,"remaining_percent":0,"resets_at":"2026-09-19T12:00:01Z","resets_in_seconds":1},{"name":"later","period_seconds":3600,"plan":"pro","provider":"codex","rate_limited":false,"remaining_percent":0,"resets_at":"2026-09-19T12:01:30Z","resets_in_seconds":90},{"name":"unknown","provider":"cursor","rate_limited":false,"remaining_percent":30,"resets_in_seconds":null}],"errors":[{"provider":"failed","message":"a & b"}],"undetected":[{"provider":"missing","reason":"why"}]}` + "\n"
+	const wantWire = `{"windows":[{"name":"first","provider":"claude","rate_limited":false,"remaining_percent":0,"resets_at":"2026-09-19T12:00:01Z","resets_in_seconds":1},{"name":"later","period_seconds":3600,"plan":"pro","provider":"codex","rate_limited":false,"remaining_percent":0,"resets_at":"2026-09-19T12:01:30Z","resets_in_seconds":90},{"name":"unknown","provider":"grok-build","rate_limited":false,"remaining_percent":30,"resets_in_seconds":null}],"errors":[{"provider":"failed","message":"a & b"}],"undetected":[{"provider":"missing","reason":"why"}]}` + "\n"
 	if b.String() != wantWire {
 		t.Fatalf("JSON bytes changed: %s", b.String())
 	}

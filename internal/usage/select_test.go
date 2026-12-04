@@ -12,7 +12,7 @@ func registry() []provider.Provider {
 		providertest.Undetected("claude", "not logged in"),
 		providertest.Undetected("codex", "not logged in"),
 		providertest.Undetected("opencode-go", "not logged in"),
-		providertest.Undetected("cursor", "not logged in"),
+		providertest.Undetected("grok-build", "not logged in"),
 	}
 }
 
@@ -43,9 +43,9 @@ func TestSelect(t *testing.T) {
 		want    []string
 		unknown string
 	}{
-		{name: "no filter keeps every provider", names: nil, want: []string{"claude", "codex", "opencode-go", "cursor"}},
+		{name: "no filter keeps every provider", names: nil, want: []string{"claude", "codex", "opencode-go", "grok-build"}},
 		{name: "one name", names: []string{"codex"}, want: []string{"codex"}},
-		{name: "several names keep registry order", names: []string{"cursor", "claude"}, want: []string{"claude", "cursor"}},
+		{name: "several names keep registry order", names: []string{"grok-build", "claude"}, want: []string{"claude", "grok-build"}},
 		{name: "a repeated name is listed once", names: []string{"claude", "claude"}, want: []string{"claude"}},
 		{name: "surrounding space is ignored", names: []string{" codex "}, want: []string{"codex"}},
 		{name: "an empty name is ignored", names: []string{"codex", ""}, want: []string{"codex"}},

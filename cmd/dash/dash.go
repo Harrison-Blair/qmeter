@@ -31,7 +31,7 @@ var (
 
 // validProviders is the registry's provider names, in registry order, for
 // the --filter help text and the unknown-provider error.
-const validProviders = "claude, codex, opencode-go, cursor"
+const validProviders = "claude, codex, opencode-go, grok-build"
 
 // Attach gives root its own behaviour: the dashboard, its flags, and
 // the refusal of any argument that is not a subcommand.

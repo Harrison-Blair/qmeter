@@ -12,14 +12,14 @@ type Theme struct {
 	Claude     lipgloss.AdaptiveColor
 	Codex      lipgloss.AdaptiveColor
 	OpenCodeGo lipgloss.AdaptiveColor
-	Cursor     lipgloss.AdaptiveColor
+	GrokBuild  lipgloss.AdaptiveColor
 }
 
 var defaults = Theme{
 	Claude:     lipgloss.AdaptiveColor{Light: "#A64526", Dark: "#D97757"},
 	Codex:      lipgloss.AdaptiveColor{Light: "#0B6F57", Dark: "#10A37F"},
 	OpenCodeGo: lipgloss.AdaptiveColor{Light: "#656363", Dark: "#B7B1B1"},
-	Cursor:     lipgloss.AdaptiveColor{Light: "#26251E", Dark: "#EDECEC"},
+	GrokBuild:  lipgloss.AdaptiveColor{Light: "#26251E", Dark: "#EDECEC"},
 }
 
 // The fallback for a provider introduced before the dashboard learns its
@@ -41,8 +41,8 @@ func (t Theme) Accent(providerID string) lipgloss.AdaptiveColor {
 		configured, fallback = t.Codex, defaults.Codex
 	case "opencode-go":
 		configured, fallback = t.OpenCodeGo, defaults.OpenCodeGo
-	case "cursor":
-		configured, fallback = t.Cursor, defaults.Cursor
+	case "grok-build":
+		configured, fallback = t.GrokBuild, defaults.GrokBuild
 	default:
 		return neutral
 	}

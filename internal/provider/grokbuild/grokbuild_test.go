@@ -1,4 +1,4 @@
-package cursor
+package grokbuild
 
 import (
 	"context"
@@ -171,7 +171,7 @@ func TestCredentials_EnvOverrideNonJWTErrors(t *testing.T) {
 	if !strings.Contains(err.Error(), "JWT") {
 		t.Errorf("credential() error = %q, want it to explain the override must be a JWT", err.Error())
 	}
-	// The user did supply a credential, so "run cursor-agent to log in" would
+	// The user did supply a credential, so "run agent to log in" would
 	// be the wrong hint.
 	if errors.Is(err, provider.ErrNotLoggedIn{}) {
 		t.Errorf("credential() error = %v, want it NOT typed as provider.ErrNotLoggedIn", err)
@@ -234,7 +234,7 @@ func TestCredentials_MissingStoreReturnsNotLoggedIn(t *testing.T) {
 	if notLoggedIn.Tool != toolName {
 		t.Errorf("ErrNotLoggedIn.Tool = %q, want %q", notLoggedIn.Tool, toolName)
 	}
-	if want := "not logged in, run cursor-agent to log in"; err.Error() != want {
+	if want := "not logged in, run agent to log in"; err.Error() != want {
 		t.Errorf("credential() error text = %q, want %q", err.Error(), want)
 	}
 }
@@ -302,7 +302,7 @@ func TestDefaultCredentialPath_IsHomeRelative(t *testing.T) {
 }
 
 func TestID_MatchesCLIProviderName(t *testing.T) {
-	if got, want := New().ID(), "cursor"; got != want {
+	if got, want := New().ID(), "grok-build"; got != want {
 		t.Errorf("ID() = %q, want %q", got, want)
 	}
 	// The provider id and the CLI binary named in hints are deliberately
@@ -330,6 +330,22 @@ func TestDetect_EnvOverride(t *testing.T) {
 	}
 }
 
+func TestCredentials_GrokBuildTokenReplacesOldOverride(t *testing.T) {
+	store := writeStore(t, `{"accessToken":"`+makeJWT(t, map[string]any{"sub": "store-user"})+`"}`)
+	p := New(WithCredentialPath(store))
+	t.Setenv("QMETER_CURSOR_TOKEN", makeJWT(t, map[string]any{"sub": "old-user"}))
+	t.Setenv("QMETER_GROK_BUILD_TOKEN", makeJWT(t, map[string]any{"sub": "new-user"}))
+	got, _, err := p.credential(t.Context())
+	if err != nil || got.UserID != "new-user" {
+		t.Fatalf("credential = (%#v, %v), want new override user", got, err)
+	}
+	t.Setenv("QMETER_GROK_BUILD_TOKEN", "")
+	got, _, err = p.credential(t.Context())
+	if err != nil || got.UserID != "store-user" {
+		t.Fatalf("credential = (%#v, %v), want store user with old override ignored", got, err)
+	}
+}
+
 func TestDetect_StorePresent(t *testing.T) {
 	t.Setenv(envToken, "")
 	store := writeStore(t, `{"accessToken":"`+makeJWT(t, map[string]any{"sub": "google-oauth2|store-user"})+`"}`)
@@ -351,8 +367,8 @@ func TestDetect_StoreMissingReturnsReason(t *testing.T) {
 		t.Fatal("Detect() = true, want false when the store is missing")
 	}
 	// Exact text: it is rendered verbatim after "not detected: ", and the
-	// hint must name the CLI (cursor-agent), not the provider id (cursor).
-	if want := "not logged in, run cursor-agent to log in"; reason != want {
+	// hint must name the CLI (agent), not the provider id (grokbuild).
+	if want := "not logged in, run agent to log in"; reason != want {
 		t.Errorf("Detect() reason = %q, want %q", reason, want)
 	}
 }
@@ -384,7 +400,7 @@ func TestDetect_ReasonHasNoProviderPrefix(t *testing.T) {
 			if !strings.Contains(reason, tt.wantText) {
 				t.Errorf("Detect() reason = %q, want it to contain %q", reason, tt.wantText)
 			}
-			if strings.HasPrefix(reason, "cursor:") || strings.HasPrefix(reason, "cursor ") {
+			if strings.HasPrefix(reason, "grok-build:") || strings.HasPrefix(reason, "grok-build ") {
 				t.Errorf("Detect() reason = %q, want no provider-name prefix", reason)
 			}
 		})
@@ -515,8 +531,8 @@ func TestFetch_ParsesRouteAResponse(t *testing.T) {
 	start := time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC)
 	end := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	want := []provider.Window{
-		{Provider: "cursor", Name: "total", Plan: "free", RemainingPercent: 95.5, ResetsAt: end, Period: end.Sub(start)},
-		{Provider: "cursor", Name: "auto", Plan: "free", RemainingPercent: 97.9, ResetsAt: end, Period: end.Sub(start)},
+		{Provider: "grok-build", Name: "total", Plan: "free", RemainingPercent: 95.5, ResetsAt: end, Period: end.Sub(start)},
+		{Provider: "grok-build", Name: "auto", Plan: "free", RemainingPercent: 97.9, ResetsAt: end, Period: end.Sub(start)},
 	}
 	assertWindows(t, windows, want)
 }
@@ -557,8 +573,8 @@ func TestFetch_EmitsTotalAndAutoWindows(t *testing.T) {
 	start := time.Date(2026, 8, 15, 12, 30, 0, 0, time.UTC)
 	end := time.Date(2026, 9, 15, 12, 30, 0, 0, time.UTC)
 	want := []provider.Window{
-		{Provider: "cursor", Name: "total", Plan: "pro", RemainingPercent: 28.75, ResetsAt: end, Period: end.Sub(start)},
-		{Provider: "cursor", Name: "auto", Plan: "pro", RemainingPercent: 55, ResetsAt: end, Period: end.Sub(start)},
+		{Provider: "grok-build", Name: "total", Plan: "pro", RemainingPercent: 28.75, ResetsAt: end, Period: end.Sub(start)},
+		{Provider: "grok-build", Name: "auto", Plan: "pro", RemainingPercent: 55, ResetsAt: end, Period: end.Sub(start)},
 	}
 	assertWindows(t, windows, want)
 
@@ -581,24 +597,24 @@ func TestFetch_ToleratesEmptyTeamUsageObject(t *testing.T) {
 			name:    "teamUsage is an empty object on a personal account",
 			fixture: "usage_summary_free.json",
 			want: []provider.Window{
-				{Provider: "cursor", Name: "total", Plan: "free", RemainingPercent: 95.5},
-				{Provider: "cursor", Name: "auto", Plan: "free", RemainingPercent: 97.9},
+				{Provider: "grok-build", Name: "total", Plan: "free", RemainingPercent: 95.5},
+				{Provider: "grok-build", Name: "auto", Plan: "free", RemainingPercent: 97.9},
 			},
 		},
 		{
 			name:    "teamUsage is populated on a team account",
 			fixture: "usage_summary_pro_team.json",
 			want: []provider.Window{
-				{Provider: "cursor", Name: "total", Plan: "pro", RemainingPercent: 28.75},
-				{Provider: "cursor", Name: "auto", Plan: "pro", RemainingPercent: 55},
+				{Provider: "grok-build", Name: "total", Plan: "pro", RemainingPercent: 28.75},
+				{Provider: "grok-build", Name: "auto", Plan: "pro", RemainingPercent: 55},
 			},
 		},
 		{
 			name:    "nulls and unknown fields throughout",
 			fixture: "usage_summary_nulls.json",
 			want: []provider.Window{
-				{Provider: "cursor", Name: "total", Plan: "free", RemainingPercent: 87.5},
-				{Provider: "cursor", Name: "auto", Plan: "free", RemainingPercent: 90},
+				{Provider: "grok-build", Name: "total", Plan: "free", RemainingPercent: 87.5},
+				{Provider: "grok-build", Name: "auto", Plan: "free", RemainingPercent: 90},
 			},
 		},
 	}
@@ -821,7 +837,7 @@ func TestFetch_401Or403ReturnsTokenExpired(t *testing.T) {
 			if expired.Tool != toolName {
 				t.Errorf("ErrTokenExpired.Tool = %q, want %q", expired.Tool, toolName)
 			}
-			if want := "token expired, open cursor-agent to refresh"; expired.Error() != want {
+			if want := "token expired, open agent to refresh"; expired.Error() != want {
 				t.Errorf("extracted error text = %q, want %q", expired.Error(), want)
 			}
 		})
@@ -849,7 +865,7 @@ func TestFetch_MalformedBodyErrors(t *testing.T) {
 // <message>", so a self-prefix would print the name twice.
 func assertNoSelfPrefix(t *testing.T, err error) {
 	t.Helper()
-	if strings.HasPrefix(err.Error(), "cursor") {
+	if strings.HasPrefix(err.Error(), "grok-build") {
 		t.Errorf("Fetch() error = %q, want no provider-name prefix", err.Error())
 	}
 }

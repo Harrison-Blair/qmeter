@@ -32,20 +32,20 @@ func TestRunBalances_OrderAndErrorIsolation(t *testing.T) {
 		// must contribute neither windows nor balances.
 		return provider.Usage{Windows: []provider.Window{{Name: "discard"}}, Balances: []provider.Balance{{Name: "discard"}}}, errors.New("synthetic failure")
 	}}
-	last := ledgerProvider{Fake: providertest.Succeeding("cursor", nil), fetch: func(context.Context) (provider.Usage, error) {
+	last := ledgerProvider{Fake: providertest.Succeeding("grok-build", nil), fetch: func(context.Context) (provider.Usage, error) {
 		defer close(lastCompleted)
 		return provider.Usage{Windows: []provider.Window{{Name: "total"}}, Balances: []provider.Balance{{Name: "included", Unit: "unconfirmed"}, {Provider: "reported-provider", Name: "on-demand", Unit: "unconfirmed"}}}, nil
 	}}
 	got := Run(t.Context(), []provider.Provider{first, failed, last}, "")
 	want := []provider.Balance{
 		{Provider: "claude", Name: "extra usage", Unit: "usd"},
-		{Provider: "cursor", Name: "included", Unit: "unconfirmed"},
+		{Provider: "grok-build", Name: "included", Unit: "unconfirmed"},
 		{Provider: "reported-provider", Name: "on-demand", Unit: "unconfirmed"},
 	}
 	if !reflect.DeepEqual(got.Balances, want) {
 		t.Errorf("balances = %+v, want %+v", got.Balances, want)
 	}
-	if !equalStrings(windowKeys(got.Windows), []string{"claude/5h", "cursor/total"}) {
+	if !equalStrings(windowKeys(got.Windows), []string{"claude/5h", "grok-build/total"}) {
 		t.Errorf("windows = %+v", got.Windows)
 	}
 	if !reflect.DeepEqual(got.Errors, []ProviderError{{Provider: "codex", Message: "synthetic failure"}}) {
@@ -58,7 +58,7 @@ func TestRunBalances_FilterAndUndetected(t *testing.T) {
 	first.Balances = []provider.Balance{{Name: "extra usage", Unit: "usd"}}
 	second := providertest.Succeeding("codex", nil)
 	second.Balances = []provider.Balance{{Name: "credits", Unit: "credits"}}
-	missing := providertest.Undetected("cursor", "synthetic missing login")
+	missing := providertest.Undetected("grok-build", "synthetic missing login")
 	missing.Balances = []provider.Balance{{Name: "discard"}}
 	got := Run(t.Context(), []provider.Provider{first, second, missing}, "codex")
 	want := []provider.Balance{{Provider: "codex", Name: "credits", Unit: "credits"}}
@@ -68,7 +68,7 @@ func TestRunBalances_FilterAndUndetected(t *testing.T) {
 	if first.Fetches() != 0 || second.Fetches() != 1 || missing.Fetches() != 0 {
 		t.Fatal("fetched outside filter")
 	}
-	got = Run(t.Context(), []provider.Provider{missing}, "cursor")
+	got = Run(t.Context(), []provider.Provider{missing}, "grok-build")
 	if len(got.Balances) != 0 || len(got.Undetected) != 1 || missing.Fetches() != 0 {
 		t.Errorf("undetected result = %+v", got)
 	}

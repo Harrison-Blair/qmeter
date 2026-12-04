@@ -45,9 +45,9 @@ func TestBarMatchesBoardExamplesAtWidth60(t *testing.T) {
 	if claude[0] != wantTitle || claude[1] != wantTrack {
 		t.Fatalf("claude board bar = %#v, want %#v", claude, []string{wantTitle, wantTrack})
 	}
-	cursor := Bar(provider.Window{Name: "auto", RemainingPercent: 0, ResetsAt: barNow.Add(3*24*time.Hour + 12*time.Hour), RateLimited: true}, barNow, 60, plainRenderer())
-	if !strings.Contains(cursor[0], "0.0% · resets in 3d12h · rate limited") || cursor[1] != strings.Repeat("─", 60) {
-		t.Fatalf("cursor board bar = %#v", cursor)
+	grokbuild := Bar(provider.Window{Name: "auto", RemainingPercent: 0, ResetsAt: barNow.Add(3*24*time.Hour + 12*time.Hour), RateLimited: true}, barNow, 60, plainRenderer())
+	if !strings.Contains(grokbuild[0], "0.0% · resets in 3d12h · rate limited") || grokbuild[1] != strings.Repeat("─", 60) {
+		t.Fatalf("grok-build board bar = %#v", grokbuild)
 	}
 }
 

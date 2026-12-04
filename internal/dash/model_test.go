@@ -34,10 +34,10 @@ func sample() usage.Result {
 			{Provider: "codex", Name: "weekly", Plan: "prolite", RemainingPercent: 99, ResetsAt: in(6*24*time.Hour + 9*time.Hour)},
 			{Provider: "codex", Name: "GPT-5.3-Codex-Spark primary", Plan: "prolite", RemainingPercent: 100, ResetsAt: in(4*time.Hour + 59*time.Minute)},
 			{Provider: "codex", Name: "GPT-5.3-Codex-Spark secondary", Plan: "prolite", RemainingPercent: 12, ResetsAt: in(6*24*time.Hour + 23*time.Hour), RateLimited: true},
-			{Provider: "cursor", Name: "total", Plan: "free", RemainingPercent: 95.5, ResetsAt: in(6*24*time.Hour + 21*time.Hour)},
-			{Provider: "cursor", Name: "auto", Plan: "free", RemainingPercent: 91},
+			{Provider: "grok-build", Name: "total", Plan: "free", RemainingPercent: 95.5, ResetsAt: in(6*24*time.Hour + 21*time.Hour)},
+			{Provider: "grok-build", Name: "auto", Plan: "free", RemainingPercent: 91},
 		},
-		Errors:     []usage.ProviderError{{Provider: "cursor", Message: "token expired, open cursor-agent to refresh"}},
+		Errors:     []usage.ProviderError{{Provider: "grok-build", Message: "token expired, open agent to refresh"}},
 		Undetected: []usage.ProviderError{{Provider: "opencode-go", Message: "not logged in, run opencode to log in"}},
 	}
 }
@@ -113,14 +113,14 @@ func TestNewUsesThemeAndRefreshDefaults(t *testing.T) {
 
 func TestInitFetchesEveryProvider(t *testing.T) {
 	claude := providertest.Succeeding("claude", []provider.Window{{Provider: "claude", Name: "5h"}})
-	cursor := providertest.Succeeding("cursor", []provider.Window{{Provider: "cursor", Name: "total"}})
-	m := New(Options{Providers: []provider.Provider{claude, cursor}})
+	grokbuild := providertest.Succeeding("grok-build", []provider.Window{{Provider: "grok-build", Name: "total"}})
+	m := New(Options{Providers: []provider.Provider{claude, grokbuild}})
 	msg := fetchResult(t, m.Init())
-	if got := windowIDs(msg.res); got != "claude,cursor" {
-		t.Fatalf("Init fetched %q, want claude,cursor", got)
+	if got := windowIDs(msg.res); got != "claude,grok-build" {
+		t.Fatalf("Init fetched %q, want claude,grok-build", got)
 	}
-	if claude.Fetches() != 1 || cursor.Fetches() != 1 {
-		t.Fatalf("fetch counts = %d/%d, want one each", claude.Fetches(), cursor.Fetches())
+	if claude.Fetches() != 1 || grokbuild.Fetches() != 1 {
+		t.Fatalf("fetch counts = %d/%d, want one each", claude.Fetches(), grokbuild.Fetches())
 	}
 }
 

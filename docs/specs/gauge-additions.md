@@ -1,7 +1,7 @@
 # Spec: run-out forecast, reset timeline, money ledger
 
 Status: 1–2 implemented and reviewed on `dev`; 3 implemented and independently
-reviewed on `dev`; Cursor units remain unresolved. Source: the qmeter design bench
+reviewed on `dev`; grok-build units remain unresolved. Source: the qmeter design bench
 shortlist.
 Develop on `dev` or a branch off it; never commit to `main`.
 
@@ -275,7 +275,7 @@ capture has `extra_usage` and surface rows.
 
 | Provider | Fields | Today |
 |---|---|---|
-| cursor | `individualUsage.plan {enabled, used, limit, remaining, breakdown {included, bonus, total}, autoPercentUsed, apiPercentUsed, totalPercentUsed}` and `individualUsage.onDemand {enabled, used, limit, remaining}`; this `membershipType: "free"` account has plan `used`/`limit`/`remaining` all `0`, on-demand disabled with `used: 0` and `limit`/`remaining: null`; units remain unconfirmed | normalized `unconfirmed` balances exposed when enabled and reported; disabled live `onDemand` is omitted |
+| grok-build | `individualUsage.plan {enabled, used, limit, remaining, breakdown {included, bonus, total}, autoPercentUsed, apiPercentUsed, totalPercentUsed}` and `individualUsage.onDemand {enabled, used, limit, remaining}`; this `membershipType: "free"` account has plan `used`/`limit`/`remaining` all `0`, on-demand disabled with `used: 0` and `limit`/`remaining: null`; units remain unconfirmed | normalized `unconfirmed` balances exposed when enabled and reported; disabled live `onDemand` is omitted |
 | codex | `credits {has_credits, unlimited, overage_limit_reached, balance, approx_local_messages, approx_cloud_messages}` — balance is the string `"0"`, both message arrays are `[0, 0]`; `spend_control {reached, individual_limit}` — `false` and `null` here, no `enabled` field; `rate_limit_reset_credits {available_count, applicable_available_count}` — `2` and `0` here | normalized credits balance exposed; string/number balance and `unlimited` supported |
 | claude | `extra_usage {is_enabled, monthly_limit, used_credits, utilization, currency, decimal_places, disabled_reason, user_disabled, spend_limit_reached, credits_ever_enabled, daily, weekly}` and `spend {used, limit, percent, severity, enabled, disabled_reason, cap, balance, auto_reload, disclaimer, can_purchase_credits, can_toggle}`; `extra_section.utilization` does not exist in this capture | normalized `usd` `spend` balance exposed; percent `extra_usage.utilization` fallback when usable money values are absent |
 | opencode-go | Only `usage.{rolling,weekly,monthly}.{status,percent,resetsAt}`; no `spend`, `limit` or `caps` keys and no money in the live response | no money balance exposed: live response has no money fields |
@@ -295,7 +295,7 @@ to `Unit` `usd`.
 Claude is the only vendor in these captures to state its currency and exponent;
 its explicit money amounts need no unit guessing.
 
-Cursor's `plan.breakdown` is `{included: 0, bonus: 9, total: 9}`, and
+grok-build's `plan.breakdown` is `{included: 0, bonus: 9, total: 9}`, and
 `autoPercentUsed`/`apiPercentUsed`/`totalPercentUsed` are `9`/`0`/`4.5`. These look
 like request counts and percentages rather than money; the capture does not establish
 their exact meaning or the units of `used`/`limit`/`remaining`. Resolving the units
@@ -312,7 +312,7 @@ A new normalized type beside `provider.Window`:
 
 ```go
 type Balance struct {
-    Provider  string   // "cursor"
+    Provider  string   // "grok-build"
     Name      string   // "included", "on-demand", "credits", "extra usage"
     Unit      string   // "usd", "credits", "percent", "unconfirmed"
     Used      *float64 // nil when the vendor does not report it
@@ -325,13 +325,13 @@ type Balance struct {
 Wire form follows `Window`: snake_case, explicit `MarshalJSON`, absent values are
 `null`, never `0`.
 
-Cursor's decoder fields are plain `float64` today (`individualUsage.plan`'s
-`Used`/`Limit`/`Remaining` at `internal/provider/cursor/cursor.go:178-180`, and the
-`OnDemand` equivalents at `cursor.go:196-198`), so a JSON `null` decodes as `0` —
+grok-build's decoder fields are plain `float64` today (`individualUsage.plan`'s
+`Used`/`Limit`/`Remaining` at `internal/provider/grokbuild/grokbuild.go:178-180`, and the
+`OnDemand` equivalents at `grokbuild.go:196-198`), so a JSON `null` decodes as `0` —
 indistinguishable from a genuine zero. They must become `*float64` to honour
 "null, never 0" above. The whole `onDemand` object, and `plan`'s
 `used`/`limit`/`remaining`, can also be `null`
-(`internal/provider/cursor/testdata/usage_summary_nulls.json`) — Tests item 1 below
+(`internal/provider/grokbuild/testdata/usage_summary_nulls.json`) — Tests item 1 below
 covers both.
 
 **Settled decisions** (2026-09-19):
@@ -349,9 +349,9 @@ covers both.
 2. `qmeter usage --json` remains unchanged; only `qmeter spend` outputs balances, so
    existing consumers see no change.
 3. Claude `spend` converts `amount_minor` with its reported `exponent` into reported
-   `USD`, normalized to `Unit` `usd`. Cursor's amount units are unconfirmed: future
+   `USD`, normalized to `Unit` `usd`. grok-build's amount units are unconfirmed: future
    output uses bare numbers and `Unit` `unconfirmed`, never USD.
-4. Cursor's live free-account `onDemand` is disabled, with `used: 0` and
+4. grok-build's live free-account `onDemand` is disabled, with `used: 0` and
    `limit`/`remaining: null`; omit its ledger row until it is enabled.
 5. Claude `spend.balance` is null, but when explicit `spend.used` and `spend.limit`
    are present, normalized `Remaining` is `limit - used`: USD 1.00 - USD 0.00 = USD
@@ -361,7 +361,7 @@ covers both.
    values are absent, use `extra_usage.utilization` for a percent-unit row and
    calculate remaining percent from utilization. Do not interpret
    `extra_usage.monthly_limit` or `extra_usage.used_credits` as dollars.
-7. A section the account has switched off yields no row, matching rule 4 for cursor
+7. A section the account has switched off yields no row, matching rule 4 for grok-build
    (amended 2026-09-20): `spend.enabled: false` skips the money row even though the
    disabled section still carries `used` and `limit`, and `extra_usage.is_enabled:
    false` skips the percent row. Only an explicit `false` switches a section off; an
@@ -390,8 +390,8 @@ Implemented in `cmd/spend/` and `internal/spend/`.
 ### Tests
 
 1. Per provider, decoder tests against new synthetic fixtures matching the redacted
-   live shapes and the existing ones: cursor with and without on-demand (`null` limit),
-   cursor with the whole
+   live shapes and the existing ones: grok-build with and without on-demand (`null` limit),
+   grok-build with the whole
    `onDemand` object `null` and with `plan.{used,limit,remaining}` all `null`
    (`usage_summary_nulls.json`), codex balance as number and as string, codex
    `unlimited`, codex `hasCredits` camelCase (`usage_camel_case.json`) and

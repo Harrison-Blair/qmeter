@@ -80,7 +80,7 @@ the backlog, not spec or plan a feature yet.
   `as_of: 2026-09-20T02:26:27.476308+00:00` and
   `window_started_at: 2026-09-14T10:00:00.454255+00:00`. There are no token counts or
   dollar amounts in this breakdown.
-- This is claude only. In the same capture run, codex, cursor and opencode-go returned
+- This is claude only. In the same capture run, codex, grok-build and opencode-go returned
   nothing comparable; any feature based on it degrades to nothing for those three.
 - It needs no new request, credential or stored history: qmeter already calls this
   endpoint, and the data is account-side, with no local logs involved.
@@ -111,7 +111,7 @@ the backlog, not spec or plan a feature yet.
   - opencode: `~/.local/share/opencode/opencode.db`, `message.data` JSON on assistant
     rows (`tokens.input`, `output`, `reasoning`, `cache.read`, `cache.write`,
     `providerID`, `modelID`, `cost`). SQLite, so a driver dependency.
-  - Cursor: no local token source found (only table names in `~/.cursor/ai-tracking`
+  - grok-build: no local token source found (only table names in `~/.cursor/ai-tracking`
     were checked).
 - These logs cover only CLI sessions run on that machine. Web apps, IDEs and other
   devices appear nowhere. The formats are undocumented and can change.
@@ -139,4 +139,4 @@ This retained design concerns token counts, not the newly discovered surface dat
 
 ## Smaller ideas
 
-- Surface Cursor's `isUnlimited` (already parsed) as a full gauge with an `∞` badge.
+- Surface grok-build's `isUnlimited` (already parsed) as a full gauge with an `∞` badge.

@@ -93,7 +93,7 @@ func (w Window) MarshalJSON() ([]byte, error) {
 
 // Provider is a single vendor's usage-limit source.
 type Provider interface {
-	// ID returns exactly one of "claude", "codex", "cursor", "opencode-go".
+	// ID returns exactly one of "claude", "codex", "grok-build", "opencode-go".
 	ID() string
 
 	// Detect reports whether a credential is resolvable without network
@@ -103,7 +103,7 @@ type Provider interface {
 	// provider name as a prefix (the caller already knows which provider it
 	// asked), e.g. "not logged in, run claude to log in", not "claude: not
 	// logged in, run claude to log in". The <tool> names used in every hint
-	// are: claude, codex, cursor-agent, opencode, pi.
+	// are: claude, codex, agent, opencode, pi.
 	Detect(ctx context.Context) (bool, string)
 
 	// Fetch retrieves and normalizes the provider's current windows and
@@ -113,7 +113,7 @@ type Provider interface {
 
 // ErrNotLoggedIn indicates no usable credential was found — no env override
 // and no (or unparsable) vendor store. Tool is the CLI name used in the
-// "open <tool>" hint (one of: claude, codex, cursor-agent, opencode, pi).
+// "open <tool>" hint (one of: claude, codex, agent, opencode, pi).
 //
 // Always return this by value (ErrNotLoggedIn{...}), never by pointer:
 // errors.As with a value target does not match a *ErrNotLoggedIn in the
@@ -137,7 +137,7 @@ func (e ErrNotLoggedIn) Is(target error) bool {
 
 // ErrTokenExpired indicates a credential was found but is expired or was
 // rejected by the vendor as unauthorized. Tool is the CLI name used in the
-// "open <tool>" hint (one of: claude, codex, cursor-agent, opencode, pi).
+// "open <tool>" hint (one of: claude, codex, agent, opencode, pi).
 //
 // Always return this by value (ErrTokenExpired{...}), never by pointer:
 // errors.As with a value target does not match a *ErrTokenExpired in the
