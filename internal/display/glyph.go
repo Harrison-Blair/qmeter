@@ -2,14 +2,14 @@ package display
 
 // ProviderOrder is the presentation order, kept in step with usage.Registry.
 func ProviderOrder() []string {
-	return []string{"claude", "codex", "opencode-go", "cursor"}
+	return []string{"claude", "codex", "opencode-go", "grok-build"}
 }
 
 var providerGlyphs = map[string]string{
 	"claude":      "◆",
 	"codex":       "●",
 	"opencode-go": "○",
-	"cursor":      "▲",
+	"grok-build":  "▲",
 }
 
 // ProviderGlyph identifies a provider on dashboard cards.

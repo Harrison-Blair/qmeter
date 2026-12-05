@@ -43,7 +43,7 @@ func newTestRoot(t *testing.T, terminal bool) *testRoot {
 			providertest.Succeeding("claude", []provider.Window{{Provider: "claude", Name: "5h", Plan: "max", RemainingPercent: 68}}),
 			providertest.Succeeding("codex", []provider.Window{{Provider: "codex", Name: "weekly", Plan: "pro", RemainingPercent: 99}}),
 			providertest.Succeeding("opencode-go", []provider.Window{{Provider: "opencode-go", Name: "monthly", RemainingPercent: 5}}),
-			providertest.Succeeding("cursor", []provider.Window{{Provider: "cursor", Name: "total", RemainingPercent: 50}}),
+			providertest.Succeeding("grok-build", []provider.Window{{Provider: "grok-build", Name: "total", RemainingPercent: 50}}),
 		},
 	}
 
@@ -143,8 +143,8 @@ func TestCmd_FilterNarrowsTheProviders(t *testing.T) {
 	}{
 		{name: "one name", args: []string{"--filter", "codex"}, want: "codex"},
 		{name: "comma separated", args: []string{"--filter", "codex,claude"}, want: "claude,codex"},
-		{name: "repeated", args: []string{"--filter", "cursor", "--filter", "claude"}, want: "claude,cursor"},
-		{name: "absent", args: nil, want: "claude,codex,opencode-go,cursor"},
+		{name: "repeated", args: []string{"--filter", "grok-build", "--filter", "claude"}, want: "claude,grok-build"},
+		{name: "absent", args: nil, want: "claude,codex,opencode-go,grok-build"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			tr := newTestRoot(t, true)
@@ -165,7 +165,7 @@ func TestCmd_UnknownFilterNameFailsBeforeAnyFetch(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected an error")
 	}
-	want := `unknown provider "nope" (valid: claude, codex, opencode-go, cursor)` + "\n"
+	want := `unknown provider "nope" (valid: claude, codex, opencode-go, grok-build)` + "\n"
 	if got := tr.errOut.String(); got != want {
 		t.Fatalf("stderr = %q, want %q", got, want)
 	}
@@ -190,7 +190,7 @@ func TestCmd_PipedOutputPrintsUsageCardsAndChecksForUpdates(t *testing.T) {
 		t.Fatal("the dashboard ran on a pipe")
 	}
 	out := tr.out.String()
-	for _, want := range []string{"╭─ ◆ claude", "╭─ ● codex", "╭─ ○ opencode-go", "╭─ ▲ cursor", "▸ 5h", "━━━━━━━━"} {
+	for _, want := range []string{"╭─ ◆ claude", "╭─ ● codex", "╭─ ○ opencode-go", "╭─ ▲ grok-build", "▸ 5h", "━━━━━━━━"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("piped output = %q, want it to contain %q", out, want)
 		}
@@ -209,11 +209,11 @@ func TestCmd_PipedOutputPrintsUsageCardsAndChecksForUpdates(t *testing.T) {
 func TestCmd_PipedOutputHonoursTheFilter(t *testing.T) {
 	tr := newTestRoot(t, false)
 
-	if err := tr.execute(t, "--filter", "cursor"); err != nil {
+	if err := tr.execute(t, "--filter", "grok-build"); err != nil {
 		t.Fatalf("execute: %v", err)
 	}
-	if got := joined(tr.fetched()); got != "cursor" {
-		t.Fatalf("fetched %q, want cursor", got)
+	if got := joined(tr.fetched()); got != "grok-build" {
+		t.Fatalf("fetched %q, want grok-build", got)
 	}
 }
 
@@ -227,7 +227,7 @@ func TestCmd_TerminalRunsTheDashboard(t *testing.T) {
 		t.Fatalf("the dashboard ran %d times, want 1", len(tr.runs))
 	}
 	got := tr.runs[0]
-	if ids := joined(providerIDs(got.Providers)); ids != "claude,codex,opencode-go,cursor" {
+	if ids := joined(providerIDs(got.Providers)); ids != "claude,codex,opencode-go,grok-build" {
 		t.Errorf("the dashboard got providers %q, want all four", ids)
 	}
 	if tr.out.Len() != 0 {

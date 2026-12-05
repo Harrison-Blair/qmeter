@@ -1,4 +1,4 @@
-package cursor
+package grokbuild
 
 import (
 	"path/filepath"

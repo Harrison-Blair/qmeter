@@ -114,12 +114,12 @@ func TestGet_403MapsToTokenExpired(t *testing.T) {
 	srv := statusServer(t, http.StatusForbidden, nil, "forbidden")
 
 	var te provider.ErrTokenExpired
-	err := Get(context.Background(), Options{URL: srv.URL, Tool: "cursor-agent"}, &usageBody{})
+	err := Get(context.Background(), Options{URL: srv.URL, Tool: "agent"}, &usageBody{})
 	if !errors.As(err, &te) {
 		t.Fatalf("err = %v, want provider.ErrTokenExpired", err)
 	}
-	if te.Tool != "cursor-agent" {
-		t.Errorf("Tool = %q, want %q", te.Tool, "cursor-agent")
+	if te.Tool != "agent" {
+		t.Errorf("Tool = %q, want %q", te.Tool, "agent")
 	}
 }
 
@@ -313,7 +313,7 @@ func TestPost_SendsBodyAndHeaders(t *testing.T) {
 	var got usageBody
 	err := Post(context.Background(), Options{
 		URL:  srv.URL + "/aiserver.v1.DashboardService/GetCurrentPeriodUsage",
-		Tool: "cursor-agent",
+		Tool: "agent",
 		Headers: map[string]string{
 			"Authorization":            "Bearer tok",
 			"Content-Type":             "application/json",

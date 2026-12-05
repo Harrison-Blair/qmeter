@@ -16,7 +16,7 @@ A CLI tool to see your AI subscription usage limits
 - Claude
 - Codex
 - OpenCode Go
-- Cursor
+- grok-build
 
 ### Credential discovery
 
@@ -61,7 +61,17 @@ overrides and Pi credentials are never refreshed; expired Pi tokens produce an
 `open pi to refresh` hint. Pi discovery covers this auth store and
 its key references, rather than custom extensions or `models.json`. Ordinary
 Anthropic/OpenAI API keys and OpenCode Zen keys are not subscription credentials
-for the providers above. Cursor continues using its native credential sources.
+for the providers above.
+
+`grok-build` reads `~/.config/cursor/auth.json`, with
+`QMETER_GROK_BUILD_TOKEN` as an override. Login hints use `agent`. The credential
+path, `cursor.com` API, and `WorkosCursorSessionToken` cookie retain their upstream
+names.
+
+The provider selector is now `grok-build`, the theme section is
+`[colors.grok-build]`, and the token override is `QMETER_GROK_BUILD_TOKEN`.
+Update existing scripts, settings, and environment variables to these names.
+The old qmeter names are no longer supported.
 
 ## Dashboard
 
@@ -134,7 +144,7 @@ dark = "#10A37F"
 light = "#656363"
 dark = "#B7B1B1"
 
-[colors.cursor]
+[colors.grok-build]
 light = "#26251E"
 dark = "#EDECEC"
 ```
@@ -200,12 +210,12 @@ are omitted; fetch failures appear as status rows.
 ```sh
 qmeter spend
 qmeter spend --filter claude,codex
-qmeter spend --filter claude --filter cursor --json
+qmeter spend --filter claude --filter grok-build --json
 ```
 
 `--filter` accepts comma-separated or repeated provider names, like `resets`;
 undetected providers are omitted. USD amounts use `$` and two decimal
-places, credits use plain numbers, and percentage balances use `%`. Cursor's
+places, credits use plain numbers, and percentage balances use `%`. grok-build's
 amount units are **unconfirmed** and appear as bare numbers, never dollars.
 Pipes and `NO_COLOR` produce plain output.
 

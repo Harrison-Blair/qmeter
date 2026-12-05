@@ -12,7 +12,7 @@ qmeter 4 providers · 9 windows · 2 balances                          fetched 2
 │                                               │  │                                               │
 │                                               │  │                                               │
 ╰───────────────────────────────────────────────╯  ╰───────────────────────────────────────────────╯
-╭─ ○ opencode-go ────────────────────────── go ─╮  ╭─ ▲ cursor ───────────────────────────── free ─╮
+╭─ ○ opencode-go ────────────────────────── go ─╮  ╭─ ▲ grok-build ───────────────────────── free ─╮
 │ ▸ 5h                 100.0% · resets in 4h59m │  │ ▸ total               49.5% · resets in 3d12h │
 │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │  │ ━━━━━━━━━━━━━━━━━━━━━━─────────────────────── │
 │                                               │  │                                               │
@@ -28,9 +28,9 @@ qmeter 4 providers · 9 windows · 2 balances                          fetched 2
 ╭───────────────────────────────────────────────────────────────╮  ╭───────────────────────────────╮
 │ resets                                                        │  │ balances                      │
 │    16m claude      5h      Wed 16 14:38 now 81.0%             │  │ codex credits  0              │
-│  4h59m opencode-go 5h      Wed 16 19:21 now 100.0%            │  │ cursor included  0 / 0        │
-│  3d12h cursor      total   Sun 20 02:22 now 49.5%             │  │                               │
-│  3d12h cursor      auto    Sun 20 02:22 now 0.0% rate limited │  │                               │
+│  4h59m opencode-go 5h      Wed 16 19:21 now 100.0%            │  │ grok-build included  0 / 0    │
+│  3d12h grok-build  total   Sun 20 02:22 now 49.5%             │  │                               │
+│  3d12h grok-build  auto    Sun 20 02:22 now 0.0% rate limited │  │                               │
 │  4d19h codex       weekly  Mon 21 09:22 now 28.0%             │  │                               │
 │  5d22h opencode-go weekly  Tue 22 12:22 now 95.0%             │  │                               │
 │   6d8h claude      weekly  Tue 22 22:22 now 91.0%             │  │                               │

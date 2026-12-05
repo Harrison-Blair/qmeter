@@ -117,8 +117,8 @@ func TestNewDashboardRendererKeepsDetectedBackground(t *testing.T) {
 func TestRunOptionsReachModelOptions(t *testing.T) {
 	ctx := context.WithValue(context.Background(), runContextKey{}, "bounded")
 	th := theme.Default()
-	th.Cursor.Dark = "#010203"
-	p := providertest.Succeeding("cursor", nil)
+	th.GrokBuild.Dark = "#010203"
+	p := providertest.Succeeding("grok-build", nil)
 
 	renderer := lipgloss.NewRenderer(io.Discard)
 	renderer.SetHasDarkBackground(true)

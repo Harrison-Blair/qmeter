@@ -37,12 +37,12 @@ func boardScreenFixture() usage.Result {
 			{Provider: "opencode-go", Name: "5h", Plan: "go", RemainingPercent: 100, ResetsAt: in(4*time.Hour + 59*time.Minute)},
 			{Provider: "opencode-go", Name: "weekly", Plan: "go", RemainingPercent: 95, ResetsAt: in(5*24*time.Hour + 22*time.Hour)},
 			{Provider: "opencode-go", Name: "monthly", Plan: "go", RemainingPercent: 54, ResetsAt: in(9*24*time.Hour + time.Hour)},
-			{Provider: "cursor", Name: "total", Plan: "free", RemainingPercent: 49.5, ResetsAt: in(3*24*time.Hour + 12*time.Hour)},
-			{Provider: "cursor", Name: "auto", Plan: "free", RemainingPercent: 0, ResetsAt: in(3*24*time.Hour + 12*time.Hour), RateLimited: true},
+			{Provider: "grok-build", Name: "total", Plan: "free", RemainingPercent: 49.5, ResetsAt: in(3*24*time.Hour + 12*time.Hour)},
+			{Provider: "grok-build", Name: "auto", Plan: "free", RemainingPercent: 0, ResetsAt: in(3*24*time.Hour + 12*time.Hour), RateLimited: true},
 		},
 		Balances: []provider.Balance{
 			{Provider: "codex", Name: "credits", Unit: "credits", Remaining: screenNumber(0)},
-			{Provider: "cursor", Name: "included", Unit: "unconfirmed", Remaining: screenNumber(0), Limit: screenNumber(0)},
+			{Provider: "grok-build", Name: "included", Unit: "unconfirmed", Remaining: screenNumber(0), Limit: screenNumber(0)},
 		},
 	}
 }
@@ -125,7 +125,7 @@ func TestScreenFrameFitsEveryDimension(t *testing.T) {
 			{Provider: "codex", Name: "5h", RemainingPercent: 0},
 		},
 		Balances: []provider.Balance{{Provider: "codex", Name: "credits", Unit: "credits", Remaining: screenNumber(3.5)}},
-		Errors:   []usage.ProviderError{{Provider: "cursor", Message: "offline"}},
+		Errors:   []usage.ProviderError{{Provider: "grok-build", Message: "offline"}},
 	}
 	for width := 0; width <= 160; width++ {
 		for height := 0; height <= 60; height++ {
@@ -223,7 +223,7 @@ func TestScreenSpecialProvidersAndUnicode(t *testing.T) {
 	result := usage.Result{
 		Windows:    []provider.Window{{Provider: "claude", Name: "界界 long window name", RemainingPercent: 52, ResetsAt: time.Time{}}},
 		Balances:   []provider.Balance{{Provider: "gemini", Name: "credits", Unit: "credits", Remaining: screenNumber(2)}},
-		Errors:     []usage.ProviderError{{Provider: "cursor", Message: "token expired"}},
+		Errors:     []usage.ProviderError{{Provider: "grok-build", Message: "token expired"}},
 		Undetected: []usage.ProviderError{{Provider: "opencode-go", Message: "not logged in"}},
 	}
 	frame := layout.Screen(result, 100, 40, screenOptions())
@@ -380,7 +380,7 @@ func TestScreenCompactCachedRowsKeepTheProviderSlot(t *testing.T) {
 		"claude extra-1", "claude extra-2", "claude extra-3", "claude extra-4", "claude extra-5",
 		"codex weekly",
 		"opencode-go 5h", "opencode-go weekly", "opencode-go monthly",
-		"cursor total", "cursor auto",
+		"grok-build total", "grok-build auto",
 		"codex " + cachedLine,
 		"r refresh",
 	}

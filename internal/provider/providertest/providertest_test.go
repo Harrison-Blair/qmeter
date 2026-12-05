@@ -53,8 +53,8 @@ func TestErroring_DetectsButFetchFails(t *testing.T) {
 }
 
 func TestSlow_FetchReturnsAfterDelay(t *testing.T) {
-	windows := []provider.Window{{Provider: "cursor", Name: "total", RemainingPercent: 5}}
-	p := providertest.Slow("cursor", 20*time.Millisecond, windows)
+	windows := []provider.Window{{Provider: "grok-build", Name: "total", RemainingPercent: 5}}
+	p := providertest.Slow("grok-build", 20*time.Millisecond, windows)
 
 	start := time.Now()
 	fetched, err := p.Fetch(context.Background())
@@ -73,7 +73,7 @@ func TestSlow_FetchReturnsAfterDelay(t *testing.T) {
 }
 
 func TestSlow_FetchRespectsContextDeadline(t *testing.T) {
-	p := providertest.Slow("cursor", time.Hour, nil)
+	p := providertest.Slow("grok-build", time.Hour, nil)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Millisecond)
 	defer cancel()

@@ -25,7 +25,7 @@ var hint = iupdate.Hint
 
 // validProviders is the registry's provider names, in registry order, for
 // the --provider help text and the unknown-provider error.
-const validProviders = "claude, codex, opencode-go, cursor"
+const validProviders = "claude, codex, opencode-go, grok-build"
 
 // New returns the usage command.
 func New() *cobra.Command {

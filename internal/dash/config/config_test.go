@@ -109,7 +109,7 @@ dark = "#141516"
 [colors.opencode-go]
 light = "#212223"
 dark = "#242526"
-[colors.cursor]
+[colors.grok-build]
 light = "#313233"
 dark = "#343536"
 `))
@@ -123,12 +123,19 @@ dark = "#343536"
 		"claude":      {Light: "#010203", Dark: "#040506"},
 		"codex":       {Light: "#111213", Dark: "#141516"},
 		"opencode-go": {Light: "#212223", Dark: "#242526"},
-		"cursor":      {Light: "#313233", Dark: "#343536"},
+		"grok-build":  {Light: "#313233", Dark: "#343536"},
 	}
 	for id, want := range wants {
 		if color := got.Theme.Accent(id); color != want {
 			t.Errorf("%s = %#v, want %#v", id, color, want)
 		}
+	}
+}
+
+func TestParseRejectsRemovedCursorColor(t *testing.T) {
+	_, err := parse([]byte("[colors.cursor]\nlight = \"#010203\"\n"))
+	if err == nil || !strings.Contains(err.Error(), "unknown key") {
+		t.Fatalf("parse removed color = %v, want unknown key error", err)
 	}
 }
 

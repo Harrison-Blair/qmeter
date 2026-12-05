@@ -17,7 +17,7 @@ func TestDefaultProviderColors(t *testing.T) {
 		{"claude", lipgloss.AdaptiveColor{Light: "#A64526", Dark: "#D97757"}},
 		{"codex", lipgloss.AdaptiveColor{Light: "#0B6F57", Dark: "#10A37F"}},
 		{"opencode-go", lipgloss.AdaptiveColor{Light: "#656363", Dark: "#B7B1B1"}},
-		{"cursor", lipgloss.AdaptiveColor{Light: "#26251E", Dark: "#EDECEC"}},
+		{"grok-build", lipgloss.AdaptiveColor{Light: "#26251E", Dark: "#EDECEC"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.provider, func(t *testing.T) {

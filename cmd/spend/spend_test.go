@@ -45,11 +45,11 @@ func balanceProvider(id string) *providertest.Fake {
 
 func TestFilteringAndJSON(t *testing.T) {
 	a, b := balanceProvider("claude"), balanceProvider("codex")
-	c := providertest.Undetected("cursor", "must remain omitted")
+	c := providertest.Undetected("grok-build", "must remain omitted")
 	d := providertest.Erroring("opencode-go", errors.New("synthetic failure"))
 	e := balanceProvider("excluded")
 	root, out, errOut, hints := testRoot(t, a, b, c, d, e)
-	root.SetArgs([]string{"spend", "--filter", "codex, claude ", "--filter", "claude,cursor,opencode-go", "--json"})
+	root.SetArgs([]string{"spend", "--filter", "codex, claude ", "--filter", "claude,grok-build,opencode-go", "--json"})
 	if err := root.Execute(); err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestFilteringAndJSON(t *testing.T) {
 func TestDefaultAndTextHint(t *testing.T) {
 	a := balanceProvider("codex")
 	b := providertest.Succeeding("opencode-go", []provider.Window{{Name: "weekly"}})
-	c := providertest.Undetected("cursor", "hidden reason")
+	c := providertest.Undetected("grok-build", "hidden reason")
 	root, out, errOut, hints := testRoot(t, a, b, c)
 	root.SetArgs([]string{"spend"})
 	if err := root.Execute(); err != nil {
@@ -87,9 +87,9 @@ func TestDefaultAndTextHint(t *testing.T) {
 }
 
 func TestEmptyAndUndetectedFilter(t *testing.T) {
-	for _, args := range [][]string{{"spend"}, {"spend", "--filter", "cursor"}, {"spend", "--json"}} {
+	for _, args := range [][]string{{"spend"}, {"spend", "--filter", "grok-build"}, {"spend", "--json"}} {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
-			p := providertest.Undetected("cursor", "hidden reason")
+			p := providertest.Undetected("grok-build", "hidden reason")
 			root, out, errOut, hints := testRoot(t, p)
 			root.SetArgs(args)
 			if err := root.Execute(); err != nil {

@@ -195,18 +195,18 @@ func TestResolve_LoaderErrorPassesThrough(t *testing.T) {
 }
 
 func TestResolve_TypedLoaderErrorKeepsItsFields(t *testing.T) {
-	load := func(context.Context) (cred, error) { return cred{}, provider.ErrTokenExpired{Tool: "cursor-agent"} }
+	load := func(context.Context) (cred, error) { return cred{}, provider.ErrTokenExpired{Tool: "agent"} }
 	fromEnv := func(v string) (cred, error) { return cred{Token: v}, nil }
 
-	_, _, err := credstore.Resolve(context.Background(), "QMETER_TEST_TOKEN_UNSET", "cursor-agent", load, fromEnv)
+	_, _, err := credstore.Resolve(context.Background(), "QMETER_TEST_TOKEN_UNSET", "agent", load, fromEnv)
 	var expired provider.ErrTokenExpired
 	if !errors.As(err, &expired) {
 		t.Fatalf("errors.As(%v, *provider.ErrTokenExpired) = false, want true", err)
 	}
-	if expired.Tool != "cursor-agent" {
-		t.Errorf("ErrTokenExpired.Tool = %q, want %q", expired.Tool, "cursor-agent")
+	if expired.Tool != "agent" {
+		t.Errorf("ErrTokenExpired.Tool = %q, want %q", expired.Tool, "agent")
 	}
-	if want := "token expired, open cursor-agent to refresh"; expired.Error() != want {
+	if want := "token expired, open agent to refresh"; expired.Error() != want {
 		t.Errorf("extracted error text = %q, want %q", expired.Error(), want)
 	}
 }
@@ -221,7 +221,7 @@ func TestResolve_EnvConversionErrorPassesThrough(t *testing.T) {
 	}
 	fromEnv := func(string) (cred, error) { return cred{}, errNotJWT }
 
-	got, src, err := credstore.Resolve(context.Background(), "QMETER_TEST_TOKEN", "cursor-agent", load, fromEnv)
+	got, src, err := credstore.Resolve(context.Background(), "QMETER_TEST_TOKEN", "agent", load, fromEnv)
 	if !errors.Is(err, errNotJWT) {
 		t.Fatalf("Resolve() error = %v, want it to match %v", err, errNotJWT)
 	}

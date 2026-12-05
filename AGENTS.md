@@ -7,7 +7,7 @@
 ## Project
 
 qmeter is a Go CLI that shows AI subscription usage limits for Claude, Codex, OpenCode Go,
-and Cursor. The bare `qmeter` command opens a full-screen dashboard.
+and grok-build. The bare `qmeter` command opens a full-screen dashboard.
 
 ## Commands
 
@@ -49,7 +49,7 @@ and Cursor. The bare `qmeter` command opens a full-screen dashboard.
 
 ## Safety
 
-Do not run the `claude`, `codex`, `pi`, or `cursor-agent` CLIs. Do not read, copy, or
+Do not run the `claude`, `codex`, `pi`, or `agent` CLIs. Do not read, copy, or
 change `~/.claude`, `~/.codex`, `~/.pi`, or a different vendor credential store. The vendors
 rotate refresh tokens. A refresh in a copy of a store makes the token in the real store
 unusable, and the user must log in again. This occurred two times on 2026-11-25.

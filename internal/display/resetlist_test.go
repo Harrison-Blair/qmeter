@@ -16,7 +16,7 @@ import (
 func TestResetRowsSortsStablyAndAlignsColumns(t *testing.T) {
 	now := time.Date(2026, time.September, 16, 12, 0, 0, 0, time.UTC)
 	windows := []provider.Window{
-		{Provider: "cursor", Name: "auto", RemainingPercent: 0, ResetsAt: now.Add(3*24*time.Hour + 12*time.Hour), RateLimited: true},
+		{Provider: "grok-build", Name: "auto", RemainingPercent: 0, ResetsAt: now.Add(3*24*time.Hour + 12*time.Hour), RateLimited: true},
 		{Provider: "claude", Name: "5h", RemainingPercent: 81, ResetsAt: now.Add(16 * time.Minute)},
 		{Provider: "claude", Name: "weekly", RemainingPercent: 90, ResetsAt: now.Add(16 * time.Minute)},
 		{Provider: "opencode-go", Name: "unknown", RemainingPercent: 49.5},
@@ -25,7 +25,7 @@ func TestResetRowsSortsStablyAndAlignsColumns(t *testing.T) {
 	want := []string{
 		"   16m  claude       5h       Wed 16 12:16   now 81.0%            ",
 		"   16m  claude       weekly   Wed 16 12:16   now 90.0%            ",
-		" 3d12h  cursor       auto     Sun 20 00:00   now 0.0% rate limited",
+		" 3d12h  grok-build   auto     Sun 20 00:00   now 0.0% rate limited",
 		"     -  opencode-go  unknown  -              now 49.5%            ",
 	}
 	if !reflect.DeepEqual(got, want) {
@@ -37,11 +37,11 @@ func TestResetRowsMatchesBoardExamplesAtWidth60(t *testing.T) {
 	now := time.Date(2026, time.September, 16, 12, 0, 0, 0, time.UTC)
 	rows := ResetRows([]provider.Window{
 		{Provider: "claude", Name: "5h", RemainingPercent: 81, ResetsAt: now.Add(16 * time.Minute)},
-		{Provider: "cursor", Name: "auto", RemainingPercent: 0, ResetsAt: now.Add(3*24*time.Hour + 12*time.Hour), RateLimited: true},
+		{Provider: "grok-build", Name: "auto", RemainingPercent: 0, ResetsAt: now.Add(3*24*time.Hour + 12*time.Hour), RateLimited: true},
 	}, now, 60, plainRenderer(), Default())
 	want := []string{
-		"   16m  claude  5h    Wed 16 12:16   now 81.0%            ",
-		" 3d12h  cursor  auto  Sun 20 00:00   now 0.0% rate limited",
+		"   16m claude     5h    Wed 16 12:16   now 81.0%            ",
+		" 3d12h grok-build auto  Sun 20 00:00   now 0.0% rate limited",
 	}
 	if !reflect.DeepEqual(rows, want) {
 		t.Fatalf("board R1 rows = %#v, want %#v", rows, want)

@@ -63,7 +63,7 @@ func TestHelpDescribesR1ResetList(t *testing.T) {
 func TestFilteringAndJSON(t *testing.T) {
 	a := providertest.Succeeding("claude", []provider.Window{{Name: "weekly", RemainingPercent: 65, ResetsAt: time.Date(2026, 9, 18, 12, 50, 0, 0, time.UTC), Period: 100 * time.Minute}})
 	b := providertest.Succeeding("codex", []provider.Window{{Name: "credits", RemainingPercent: 50}})
-	c := providertest.Undetected("cursor", "secret missing reason")
+	c := providertest.Undetected("grok-build", "secret missing reason")
 	d := providertest.Erroring("opencode-go", errors.New("bad request"))
 	root, out, _, calls := testRoot(t, a, b, c, d)
 	timeCalls := 0
@@ -74,7 +74,7 @@ func TestFilteringAndJSON(t *testing.T) {
 		}
 		return time.Date(2026, 9, 18, 12, 0, 0, 0, time.UTC)
 	}
-	root.SetArgs([]string{"resets", "--filter", "codex, claude ", "--filter", "claude,cursor,opencode-go", "--json"})
+	root.SetArgs([]string{"resets", "--filter", "codex, claude ", "--filter", "claude,grok-build,opencode-go", "--json"})
 	if err := root.Execute(); err != nil {
 		t.Fatal(err)
 	}
@@ -88,10 +88,10 @@ func TestFilteringAndJSON(t *testing.T) {
 }
 
 func TestTextAndEmptyAndFilter(t *testing.T) {
-	for _, filter := range []string{"claude", "cursor", " , "} {
+	for _, filter := range []string{"claude", "grok-build", " , "} {
 		t.Run(filter, func(t *testing.T) {
 			a := providertest.Succeeding("claude", []provider.Window{{Name: "credits", RemainingPercent: 50}})
-			b := providertest.Undetected("cursor", "missing")
+			b := providertest.Undetected("grok-build", "missing")
 			root, out, _, calls := testRoot(t, a, b)
 			root.SetArgs([]string{"resets", "--filter", filter})
 			if err := root.Execute(); err != nil {
@@ -100,7 +100,7 @@ func TestTextAndEmptyAndFilter(t *testing.T) {
 			if *calls != 1 {
 				t.Fatal("missing hint")
 			}
-			if filter == "cursor" {
+			if filter == "grok-build" {
 				if out.String() != "no providers detected\n" || a.Fetches() != 0 {
 					t.Fatal(out.String())
 				}

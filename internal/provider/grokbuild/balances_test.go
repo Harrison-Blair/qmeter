@@ -1,4 +1,4 @@
-package cursor
+package grokbuild
 
 import (
 	"encoding/json"
@@ -13,7 +13,7 @@ func ledgerNumber(v float64) *float64 { return &v }
 
 func TestFetchBalances(t *testing.T) {
 	amount := func(name string, used, limit, remaining *float64) provider.Balance {
-		return provider.Balance{Provider: "cursor", Name: name, Unit: "unconfirmed", Used: used, Limit: limit, Remaining: remaining}
+		return provider.Balance{Provider: "grok-build", Name: name, Unit: "unconfirmed", Used: used, Limit: limit, Remaining: remaining}
 	}
 	zeroPlan := amount("included", ledgerNumber(0), ledgerNumber(0), ledgerNumber(0))
 	tests := []struct {

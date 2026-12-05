@@ -86,7 +86,7 @@ type rawColors struct {
 	Claude     rawColor `toml:"claude"`
 	Codex      rawColor `toml:"codex"`
 	OpenCodeGo rawColor `toml:"opencode-go"`
-	Cursor     rawColor `toml:"cursor"`
+	GrokBuild  rawColor `toml:"grok-build"`
 }
 
 type rawColor struct {
@@ -133,7 +133,7 @@ func parse(data []byte) (Settings, error) {
 	if err := mergeColor("colors.opencode-go", &settings.Theme.OpenCodeGo, raw.Colors.OpenCodeGo); err != nil {
 		return Settings{}, err
 	}
-	if err := mergeColor("colors.cursor", &settings.Theme.Cursor, raw.Colors.Cursor); err != nil {
+	if err := mergeColor("colors.grok-build", &settings.Theme.GrokBuild, raw.Colors.GrokBuild); err != nil {
 		return Settings{}, err
 	}
 	if len(warnings) > 0 {

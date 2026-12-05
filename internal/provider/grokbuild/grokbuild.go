@@ -1,11 +1,11 @@
-// Package cursor reads Cursor subscription usage, read-only.
+// Package grokbuild reads grok-build subscription usage, read-only.
 //
-// Credentials come from the Cursor CLI store (~/.config/cursor/auth.json,
-// written by cursor-agent) or from the QMETER_CURSOR_TOKEN override; qmeter
+// Credentials come from the grok-build CLI store (~/.config/cursor/auth.json,
+// written by agent) or from the QMETER_GROK_BUILD_TOKEN override; qmeter
 // never writes to either. Usage comes from route A,
 // GET https://cursor.com/api/usage-summary, authenticated with the
 // WorkosCursorSessionToken cookie.
-package cursor
+package grokbuild
 
 import (
 	"context"
@@ -22,10 +22,10 @@ import (
 // httptest server.
 const defaultBaseURL = "https://cursor.com"
 
-// Provider implements provider.Provider for Cursor.
+// Provider implements provider.Provider for grok-build.
 var _ provider.Provider = (*Provider)(nil)
 
-// Provider is the Cursor usage provider. Use New to build one.
+// Provider is the grok-build usage provider. Use New to build one.
 type Provider struct {
 	// credPath overrides the CLI store location; empty means the OS default.
 	credPath string
@@ -56,7 +56,7 @@ func WithHTTPClient(c *http.Client) Option {
 	return func(p *Provider) { p.client = c }
 }
 
-// New returns a Cursor provider.
+// New returns a grok-build provider.
 func New(opts ...Option) *Provider {
 	p := &Provider{}
 	for _, opt := range opts {
@@ -66,10 +66,10 @@ func New(opts ...Option) *Provider {
 }
 
 // ID returns the provider id used by --provider and in rendered output. It is
-// not the CLI name used in hints, which is cursor-agent.
-func (p *Provider) ID() string { return "cursor" }
+// not the CLI name used in hints, which is agent.
+func (p *Provider) ID() string { return "grok-build" }
 
-// Detect reports whether a Cursor credential is resolvable without any
+// Detect reports whether a grok-build credential is resolvable without any
 // network I/O: the environment override is set to a usable token, or the CLI
 // store exists, parses, and yields an access token this package can read a
 // user id out of.
@@ -116,7 +116,7 @@ func (p *Provider) Fetch(ctx context.Context) (provider.Usage, error) {
 	}
 	// windows' errors already name the usage summary, so they are returned
 	// unwrapped rather than doubling the words. Either way nothing here ever
-	// prefixes an error with "cursor": the renderer puts the provider name in
+	// prefixes an error with "grok-build": the renderer puts the provider name in
 	// its own column.
 	windows, err := summary.windows(p.ID())
 	if err != nil {

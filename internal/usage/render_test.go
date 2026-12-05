@@ -59,7 +59,7 @@ func TestRenderText_CardsGoldenWidths(t *testing.T) {
 		},
 		Balances:   []provider.Balance{{Provider: "opencode-go", Name: "credit pack", Unit: "usd", Remaining: &credit}},
 		Errors:     []ProviderError{{Provider: "codex", Message: "offline"}},
-		Undetected: []ProviderError{{Provider: "cursor", Message: "not logged in"}},
+		Undetected: []ProviderError{{Provider: "grok-build", Message: "not logged in"}},
 	}
 	body := func(text string, width int) string {
 		padding := width - 4 - lipgloss.Width(text)
@@ -80,7 +80,7 @@ func TestRenderText_CardsGoldenWidths(t *testing.T) {
 		body("error: offline", 80) + "\n" + bottom(80) + "\n" +
 		"╭─ ○ opencode-go " + strings.Repeat("─", 58) + " - ─╮\n" +
 		body("credit pack $1.50", 80) + "\n" + bottom(80) + "\n" +
-		"╭─ ▲ cursor " + strings.Repeat("─", 63) + " - ─╮\n" +
+		"╭─ ▲ grok-build " + strings.Repeat("─", 59) + " - ─╮\n" +
 		body("not detected: not logged in", 80) + "\n" + bottom(80) + "\n"
 	long120 := strings.Repeat("界", 20) + "…"
 	blank59 := body("", 59)
@@ -91,7 +91,7 @@ func TestRenderText_CardsGoldenWidths(t *testing.T) {
 		body("▸ weekly"+strings.Repeat(" ", 17)+"0.0% · resets - · rate limited", 59) + "  " + blank59 + "\n" +
 		body(strings.Repeat("─", 55), 59) + "  " + blank59 + "\n" +
 		bottom(59) + "  " + bottom(59) + "\n" +
-		"╭─ ○ opencode-go " + strings.Repeat("─", 37) + " - ─╮  " + "╭─ ▲ cursor " + strings.Repeat("─", 42) + " - ─╮\n" +
+		"╭─ ○ opencode-go " + strings.Repeat("─", 37) + " - ─╮  " + "╭─ ▲ grok-build " + strings.Repeat("─", 38) + " - ─╮\n" +
 		body("credit pack $1.50", 59) + "  " + body("not detected: not logged in", 59) + "\n" +
 		bottom(59) + "  " + bottom(59) + "\n"
 
@@ -180,7 +180,7 @@ func TestRenderJSON_MatchesEnvelopeWithAllThreeKeysAlwaysPresent(t *testing.T) {
 			{Provider: "codex", Message: "token expired, open codex to refresh"},
 		},
 		Undetected: []ProviderError{
-			{Provider: "cursor", Message: "not logged in, run cursor-agent to log in"},
+			{Provider: "grok-build", Message: "not logged in, run agent to log in"},
 		},
 	}
 
@@ -191,7 +191,7 @@ func TestRenderJSON_MatchesEnvelopeWithAllThreeKeysAlwaysPresent(t *testing.T) {
 	want := `{"windows":[{"provider":"claude","name":"5h","plan":"max","remaining_percent":57.5,` +
 		`"resets_at":"2026-09-16T14:13:00Z","period_seconds":18000,"rate_limited":false}],` +
 		`"errors":[{"provider":"codex","message":"token expired, open codex to refresh"}],` +
-		`"undetected":[{"provider":"cursor","reason":"not logged in, run cursor-agent to log in"}]}` + "\n"
+		`"undetected":[{"provider":"grok-build","reason":"not logged in, run agent to log in"}]}` + "\n"
 	if got := out.String(); got != want {
 		t.Fatalf("output mismatch\n got: %s\nwant: %s", got, want)
 	}
@@ -200,7 +200,7 @@ func TestRenderJSON_MatchesEnvelopeWithAllThreeKeysAlwaysPresent(t *testing.T) {
 func TestRenderJSON_DoesNotEscapeHTMLInMessages(t *testing.T) {
 	res := Result{
 		Undetected: []ProviderError{
-			{Provider: "cursor", Message: `no readable /home/me/a&b/auth.json <or> other`},
+			{Provider: "grok-build", Message: `no readable /home/me/a&b/auth.json <or> other`},
 		},
 	}
 
@@ -227,7 +227,7 @@ func TestRenderJSON_NilSlicesRenderAsEmptyArrays(t *testing.T) {
 }
 
 func TestColoredCardsKeepPlainAlignment(t *testing.T) {
-	r := Result{Windows: []provider.Window{{Provider: "claude", Name: "日本", Plan: "max", RemainingPercent: 80, ResetsAt: renderNow.Add(time.Hour)}, {Provider: "codex", Name: "weekly", RemainingPercent: 30, RateLimited: true}}, Errors: []ProviderError{{Provider: "cursor", Message: "failed"}}, Undetected: []ProviderError{{Provider: "opencode-go", Message: "missing"}}}
+	r := Result{Windows: []provider.Window{{Provider: "claude", Name: "日本", Plan: "max", RemainingPercent: 80, ResetsAt: renderNow.Add(time.Hour)}, {Provider: "codex", Name: "weekly", RemainingPercent: 30, RateLimited: true}}, Errors: []ProviderError{{Provider: "grok-build", Message: "failed"}}, Undetected: []ProviderError{{Provider: "opencode-go", Message: "missing"}}}
 	var plainOut, colored bytes.Buffer
 	if err := renderText(&plainOut, r, renderNow); err != nil {
 		t.Fatal(err)

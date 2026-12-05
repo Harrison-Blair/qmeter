@@ -43,15 +43,15 @@ claude  extra usage  $1.00  $1.00  ▰▰▰…
 and the dashboard ledger shows `extra usage  $1.00 of $1.00`, telling a user who is out of
 credits that a dollar is available. `internal/provider/claude/balances_test.go:26` locks this in.
 
-Note the inconsistency: `cursor.balances` (`internal/provider/cursor/cursor.go:209,216`) gates both
-of its rows on `enabled`, and `docs/specs/gauge-additions.md:353` says to omit cursor's disabled
+Note the inconsistency: `grokbuild.balances` (`internal/provider/grokbuild/grokbuild.go:209,216`) gates both
+of its rows on `enabled`, and `docs/specs/gauge-additions.md:353` says to omit grok-build's disabled
 `onDemand` row. Claude gets no equivalent gate.
 
 ### 2. Non-USD amounts print at full float64 precision
 
 `internal/spend/render.go:35`
 
-`strconv.FormatFloat(*value, 'f', -1, 64)` is used for every unit except `usd`. A cursor
+`strconv.FormatFloat(*value, 'f', -1, 64)` is used for every unit except `usd`. A grok-build
 `individualUsage.plan.remaining` of `33.333333333333336` renders literally as
 `33.333333333333336` in the `LEFT` and `OF` columns of `qmeter spend`, and the same string flows
 into `layout.ledgerRow`, where `truncTail` eats it against the meter block width. Current captures
